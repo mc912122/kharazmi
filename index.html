@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فروشگاه طلا</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap&subset=arabic" rel="stylesheet">
+
+<style>
+body{
+  font-family:Roboto, sans-serif;
+  margin:0;
+  background:url("b1.jpg") no-repeat center/cover fixed;
+  color:#D9CFC7;
+  direction: rtl;
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  padding:20px 40px;
+  background:#000;
+  border-bottom:2px solid #C9B59C;
+}
+
+h1{color:#C9B59C;}
+
+.cart{
+  cursor:pointer;
+  position:relative;
+  font-weight:bold;
+}
+
+.cart-count{
+  position:absolute;
+  top:-8px;
+  left:-12px; /* flipped for rtl */
+  background:#C9B59C;
+  color:#000;
+  border-radius:50%;
+  padding:2px 6px;
+}
+
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:25px;
+  padding:30px;
+}
+
+.product{
+  background:#000;
+  border:1px solid #C9B59C;
+  padding:15px;
+  border-radius:15px;
+  text-align:center;
+}
+
+.product img{
+  width:100%;
+  height:200px;
+  object-fit:cover;
+  border-radius:10px;
+}
+
+.price{
+  color:#C9B59C;
+  font-weight:bold;
+}
+
+button{
+  margin:5px;
+  padding:8px 12px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  transition: all 0.3s;
+}
+
+.add{background:#C9B59C;color:#000;}
+.info{background:#D9CFC7;}
+.buy{
+  background:linear-gradient(45deg,#C9B59C,#FFD700);
+  color:#000;
+  font-weight:bold;
+  animation: shine 1.5s infinite alternate;
+}
+
+@keyframes shine{
+  0%{box-shadow:0 0 5px #FFD700;}
+  50%{box-shadow:0 0 15px #FFD700;}
+  100%{box-shadow:0 0 25px #FFD700;}
+}
+
+.footer{
+  text-align:center;
+  padding:20px;
+  background:#000;
+  border-top:2px solid #C9B59C;
+  font-size:14px;
+}
+
+.footer a{
+  color:#D9CFC7;
+  text-decoration:none;
+  margin:0 10px;
+}
+
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.8);
+  justify-content:center;
+  align-items:center;
+}
+
+.modal-content{
+  background:#000;
+  padding:20px;
+  border-radius:15px;
+  width:90%;
+  max-width:500px;
+  border:2px solid #C9B59C;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>               فروشگاه طلا              ⚜️⚜️⚜️⚜️⚜️</h1>
+<div class="cart" onclick="showCart()">🛒 سبد خرید <span id="cart-count" class="cart-count">0</span></div>
+</header>
+
+<div id="products" class="products"></div>
+
+<div class="footer">
+  <p>مجموع: <span id="total">0</span> میلیون تومان</p>
+  <hr style="border:1px solid #C9B59C; margin:15px 0;">
+  <p>فروشگاه طلا | © ۲۰۲۶ تمامی حقوق محفوظ است.</p>
+  <p>
+    <a href="#">درباره ما</a> |
+    <a href="#">تماس با ما</a> |
+    <a href="#">شبکه‌های اجتماعی</a>
+  </p>
+</div>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+<div id="modal-body"></div>
+<button onclick="closeModal()">بازگشت</button>
+</div>
+</div>
+
+<script>
+const PRODUCTS=[
+{ id:1,name:"گوشواره طلا",price:18,karat:"18K",brand:"ون کلیف",country:"ایران",image:"https://sooroushgold.com/wp-content/uploads/2024/07/SAVE_20240707_142556-min-600x400.jpg"},
+{ id:2,name:"انگشتر طلا",price:90,karat:"18K",brand:"دوبی گلد",country:"ایران",image:"http://sooroushgold.com/wp-content/uploads/2024/07/IMG_7527-600x600.jpg"},
+{ id:3,name:"دستبند طلا",price:180,karat:"18K",brand:"ون کلیف",country:"ایران",image:"https://sooroushgold.com/wp-content/uploads/2025/01/IMG_20250122_150710_822-600x900.jpg"},
+{ id:4,name:"گوشواره طلا",price:22,karat:"18K",brand:"لوکس گلد",country:"ایران",image:"https://sooroushgold.com/wp-content/uploads/2024/06/IMG_7014-min-1-600x900.jpg"},
+{ id:5,name:"نیم ست",price:50,karat:"18K",brand:"ون کلیف",country:"ایران",image:"https://sooroushgold.com/wp-content/uploads/2025/01/sooroush_gold_14031026_144626664-600x750.webp"},
+{ id:6,name:"نیم ست",price:50,karat:"18K",brand:"ون کلیف",country:"ایران",image:"https://sooroushgold.com/wp-content/uploads/2024/07/SAVE_20240707_143843-min-600x900.jpg"},
+{ id:7,name:"رینگ ",price:41,karat:"18K",brand:"دوبی گلد",country:"ایران",image:"https://sooroushgold.com/wp-content/uploads/2024/09/sooroush_gold_14030707_030214555-600x600.jpg"},
+{ id:8,name:"دستبند طلا",price:60,karat:"18K",brand:"لوکس گلد",country:"ایران",image:"https://www.orogoldgallery.com/wp-content/uploads/2023/01/%D8%AF%D8%B3%D8%AA%D8%A8%D9%86%D8%AF-%D8%B7%D9%84%D8%A7%DB%8C-%D9%84%D8%A7%D9%88-%DA%A9%D8%A7%D8%B1%D8%AA%DB%8C%D9%87-%DA%A9%D8%AF-30507-.jpg"},
+{ id:9,name:"دستبند طلا",price:80,karat:"18K",brand:"ون کلیف",country:"ایران",image:"https://sooroushgold.com/wp-content/uploads/2024/06/IMG_7332-min4-600x400.jpg"},
+{ id:10,name:"دستبند طلا",price:150,karat:"18K",brand:"ون کلیف",country:"ایران",image:"https://dgnoour.ir/wp-content/uploads/2024/10/20241024_125032-404x404.jpg"},
+{ id:11,name:"نیم ست",price:120,karat:"18K",brand:"لوکس گلد",country:"ایران",image:"https://zarine.ir/storeimage/portalid/0/url/464-3493520251103-153022.jpg"},
+{ id:12,name:"گوشواره طلا",price:90,karat:"18K",brand:"ون کلیف",country:"ایران",image:"https://alurajewelry.com/wp-content/uploads/2023/12/IMG_%DB%B2%DB%B0%DB%B2%DB%B3%DB%B1%DB%B2%DB%B0%DB%B5_%DB%B1%DB%B0%DB%B4%DB%B0%DB%B1%DB%B6.jpg"}
+];
+
+let cart=[];
+
+
+function formatPriceUSDToMillionToman(price){
+  return (price * 1000000).toFixed(0);
+}
+
+function renderProducts(){
+const container=document.getElementById("products");
+container.innerHTML="";
+PRODUCTS.forEach(p=>{
+container.innerHTML+=`
+<div class="product">
+<img src="${p.image}">
+<h3>${p.name}</h3>
+<p class="price">${formatPriceUSDToMillionToman(p.price)}  تومان</p>
+<button class="add" onclick="addToCart(${p.id})">افزودن</button>
+<button class="info" onclick="showInfo(${p.id})">اطلاعات</button>
+</div>`;
+});
+}
+
+function addToCart(id){
+const item=cart.find(x=>x.id===id);
+if(item)item.qty++;
+else cart.push({...PRODUCTS.find(p=>p.id===id),qty:1});
+updateCart();
+}
+
+function updateCart(){
+document.getElementById("cart-count").textContent=
+cart.reduce((s,i)=>s+i.qty,0);
+document.getElementById("total").textContent=
+formatPriceUSDToMillionToman(cart.reduce((s,i)=>s+i.price*i.qty,0));
+}
+
+function showInfo(id){
+const p=PRODUCTS.find(x=>x.id===id);
+document.getElementById("modal-body").innerHTML=`
+<h2>${p.name}</h2>
+<img src="${p.image}" style="width:100%">
+<p>قیمت: ${formatPriceUSDToMillionToman(p.price)}  تومان</p>
+<p>برند: ${p.brand}</p>
+<p>کشور: ${p.country}</p>
+<p>عیار: ${p.karat}</p>`;
+document.getElementById("modal").style.display="flex";
+}
+
+function showCart(){
+let html="<h2>سبد خرید شما</h2>";
+if(cart.length===0){ html+="<p>سبد شما خالی است.</p>"; }
+else{
+cart.forEach(i=>{
+html+=`<p>${i.name} x${i.qty} - ${formatPriceUSDToMillionToman(i.price*i.qty)} میلیون تومان</p>`;
+});
+html+=`<button class="buy" onclick="buyItems()">خرید</button>`;
+html+=` <button onclick="clearCart()">پاک کردن</button>`;
+}
+document.getElementById("modal-body").innerHTML=html;
+document.getElementById("modal").style.display="flex";
+}
+
+function buyItems(){
+if(cart.length===0){ alert("سبد شما خالی است!"); return; }
+alert("با تشکر از خرید شما!");
+cart=[]; 
+updateCart(); 
+closeModal();
+}
+
+function clearCart(){cart=[];updateCart();showCart();}
+function closeModal(){document.getElementById("modal").style.display="none";}
+
+renderProducts();
+</script>
+</body>
+</html>
